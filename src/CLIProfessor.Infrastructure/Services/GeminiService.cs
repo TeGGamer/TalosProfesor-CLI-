@@ -11,7 +11,7 @@ using Polly.Retry;
 
 namespace CLIProfessor.Infrastructure.Services;
 
-public class GeminiService : IGeminiService
+public class GeminiService : ILLMService
 {
     private readonly string _apiKey;
     private readonly HttpClient _httpClient;

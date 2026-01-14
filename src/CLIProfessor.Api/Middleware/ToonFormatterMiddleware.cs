@@ -39,7 +39,9 @@ public class ToonFormatterMiddleware
         responseBody.Seek(0, SeekOrigin.Begin);
         var responseText = await new StreamReader(responseBody).ReadToEndAsync();
 
-        if (context.Response.StatusCode == 200 && context.Request.Path.StartsWithSegments("/suggest"))
+        if (context.Response.StatusCode == 200 && 
+            context.Request.Path.StartsWithSegments("/suggest") &&
+            !context.Request.Headers.Accept.ToString().Contains("application/json"))
         {
             try
             {

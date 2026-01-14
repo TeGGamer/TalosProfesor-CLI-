@@ -6,15 +6,16 @@ using System.Threading.Tasks;
 using MediatR;
 using CLIProfessor.Application.Features.CommandSuggestions.DTOs;
 using CLIProfessor.Domain.Interfaces;
+using CLIProfessor.Domain.Entities;
 
 namespace CLIProfessor.Application.Features.CommandSuggestions.Queries;
 
 public class GetCommandSuggestionHandler : IRequestHandler<GetCommandSuggestionQuery, CommandSuggestionDto>
 {
-    private readonly IGeminiService _geminiService;
+    private readonly ILLMService _geminiService;
     private readonly IVectorStore _vectorStore;
 
-    public GetCommandSuggestionHandler(IGeminiService geminiService, IVectorStore vectorStore)
+    public GetCommandSuggestionHandler(ILLMService geminiService, IVectorStore vectorStore)
     {
         _geminiService = geminiService;
         _vectorStore = vectorStore;
@@ -26,7 +27,16 @@ public class GetCommandSuggestionHandler : IRequestHandler<GetCommandSuggestionQ
         var embedding = await _geminiService.GenerateEmbeddingAsync(request.NaturalLanguageInput);
 
         // 2. Search for similar learned corrections (RAG)
-        var similarCorrections = await _vectorStore.SearchSimilarAsync(embedding);
+        IEnumerable<LearnedCorrection> similarCorrections = Enumerable.Empty<LearnedCorrection>();
+        try
+        {
+            similarCorrections = await _vectorStore.SearchSimilarAsync(embedding);
+        }
+        catch (Exception ex)
+        {
+            // Log error but continue without memory
+            Console.WriteLine($"Vector Store Error: {ex.Message}");
+        }
 
         // 3. Build the prompt
         var promptBuilder = new StringBuilder();

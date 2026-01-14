@@ -8,7 +8,7 @@ if [ -z "$1" ]; then
 fi
 
 # API Endpoint (HTTPS port from launchSettings.json)
-URL="https://localhost:7277/suggest"
+URL="http://localhost:7277/suggest"
 
 # JSON Payload
 # We need to escape quotes in the input

@@ -28,11 +28,9 @@ public class PostgresVectorStore : IVectorStore
     {
         if (embedding == null) return Enumerable.Empty<LearnedCorrection>();
 
-        var vector = new Vector(embedding);
-
         // Using L2 distance for similarity search
         return await _context.LearnedCorrections
-            .OrderBy(c => c.Embedding!.L2Distance(vector))
+            .OrderBy(c => c.Embedding!.L2Distance(embedding))
             .Take(limit)
             .ToListAsync();
     }

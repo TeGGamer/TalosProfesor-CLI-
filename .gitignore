@@ -121,3 +121,9 @@ appsettings.Development.json
 
 # MacOS
 .DS_Store
+
+# Publish directory
+publish/
+
+# Old files
+*.old
